@@ -1,10 +1,27 @@
 #include "global.h"
+#include <mutex>
 //--------------------------------------------------------------------------------------------------
-pthread_mutex_t mutex_transp;
+pthread_mutex_t mutex_transp = PTHREAD_MUTEX_INITIALIZER;
 TBloccoDatiInput BloccoDatiIn;
-bool FlagNewTessera, FlagNewWrite;
+bool FlagNewWrite;
 uint8_t BufferWrite[NUM_BYTE_TESSERA];
-char DataToSend[250];
+static std::mutex tagMutex;
+static char pendingTag[250];
+
+void PublishTag()
+{
+    std::lock_guard<std::mutex> lock(tagMutex);
+    ComponiPost(pendingTag, sizeof(pendingTag));
+}
+
+bool TakeTag(char (&tag)[250])
+{
+    std::lock_guard<std::mutex> lock(tagMutex);
+    if (!pendingTag[0]) return false;
+    strcpy(tag, pendingTag);
+    pendingTag[0] = '\0';
+    return true;
+}
 //--------------------------------------------------------------------------------------------------
 void SetTimeout(struct timespec* timeout, int32_t timeout_ms)
 {

@@ -13,10 +13,8 @@ void ComponiPost(char* content, size_t max_content_len) {
 
 	// 1. Composizione sicura dell'UID
 	str_uid[0] = '\0';
-	// Protezione: interrompi se DimUidTessera è troppo grande per il nostro buffer str_uid
 	int max_uid_loops = BloccoDatiIn.Struttura.DimUidTessera;
-	if (max_uid_loops < 0) max_uid_loops = 0;
-	if (max_uid_loops > 31) max_uid_loops = 31; // 31 * 2 = 62 caratteri + \0
+	if (max_uid_loops > MAX_DIM_UID) max_uid_loops = MAX_DIM_UID;
 
 	for (i = 0; i < max_uid_loops; i++)
 	{

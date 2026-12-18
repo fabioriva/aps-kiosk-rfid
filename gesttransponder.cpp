@@ -211,7 +211,7 @@ byte IsLeggiDatiTransponder(void)
 	byte TesseraPresente = false;
 	if (PICC_IsNewCardPresent() == true)
 	{
-		if (PICC_ReadCardSerial() == true)
+		if (PICC_ReadCardSerial() == true && mfrc522.uid.size > 0 && mfrc522.uid.size <= MAX_DIM_UID)
 		{
 			TesseraPresente = true;
 			for (i = 0; i < MAX_DIM_UID; i++)
@@ -266,7 +266,7 @@ byte IsLeggiDatiTransponder(void)
 	MIFARE_Key key;
 	byte size, i, diffzero, BufferAreaDati[18];
 	byte TesseraPresente = false, fine, numretray;
-	if (mfrc630_MF_ready(&uid))
+	if (mfrc630_MF_ready(&uid) && uid.size > 0 && uid.size <= MAX_DIM_UID)
 	{
 		for (i = 0; i < MAX_DIM_UID; i++)
 			BloccoDatiIn.Struttura.Uid[i] = 0;
@@ -540,7 +540,6 @@ bool IsWriteDatiTransponder(uint8_t BufferDati[])
 void* GestTransponder(void* args) {
 	struct timespec TimerResetTransponderMs;
 	uint8_t i = 0, OldTesseraPresente = false;
-	char tempstr[10];
 	char log_str[256];
 	static uint8_t TesseraOk = 0;
 
@@ -616,33 +615,12 @@ void* GestTransponder(void* args) {
 					{
 						if (IsLeggiDatiTransponder() == true)
 						{
-							if ((BloccoDatiIn.Struttura.DimUidTessera < MAX_DIM_UID)){	// && (FlagNewTessera == FALSE)) {
-								// se dim uid valido e tessera precedente già invita
-								SetTimeout(&TimerResetTransponderMs, TEMPO_RESET_TRANSPONDER_MS);
-								TesseraOk = true;
-								BloccoDatiIn.Struttura.FlagTesseraPresente = true;
-								strcpy(log_str, "Uid: ");
-								strcpy(DataToSend, "Rfid ");
-								for (i = 0; i < BloccoDatiIn.Struttura.DimUidTessera; i++)
-								{
-									sprintf(tempstr, "%02X", BloccoDatiIn.Struttura.Uid[i]);
-									strcat(DataToSend, tempstr);
-									strcat(log_str, tempstr);
-								}
-								strcat(log_str, "   Codice: ");
-								strcat(DataToSend, " ");
-								for (i = 0; i < DIM_CODICE_TESSERA; i++)
-								{
-									sprintf(tempstr, "%02X", BloccoDatiIn.Struttura.CodiceTessera[i]);
-									strcat(DataToSend, tempstr);
-									strcat(log_str, tempstr);
-								}
-								LOG_I(log_str);
-								ComponiPost(DataToSend, 250);
-								FlagNewTessera = true;
-								BeepTessera();
-								i = 10;
-							}
+							SetTimeout(&TimerResetTransponderMs, TEMPO_RESET_TRANSPONDER_MS);
+							TesseraOk = true;
+							BloccoDatiIn.Struttura.FlagTesseraPresente = true;
+							PublishTag();
+							BeepTessera();
+							break;
 						}
 					}
 					else

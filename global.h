@@ -42,8 +42,9 @@ typedef union
 //------------------------------------------------------------------------------
 extern pthread_mutex_t mutex_transp;
 extern TBloccoDatiInput BloccoDatiIn;
-extern bool FlagNewTessera, FlagNewWrite;
+extern bool FlagNewWrite;
 extern uint8_t BufferWrite[NUM_BYTE_TESSERA];
-extern char DataToSend[250];
+void PublishTag();
+bool TakeTag(char (&tag)[250]);
 //------------------------------------------------------------------------------
 //#endif /* GLOBAL_H */

@@ -1,10 +1,16 @@
 ﻿//--------------------------------------------------------------------------------------------------
 #include "global.h"
+#include "unix_rfid.h"
 //--------------------------------------------------------------------------------------------------
 int main(void)
 {
-	pthread_t id;
-	int ret;
+	const char* path = getenv("RFID_SOCKET");
+	const bool useSocket = path && *path;
+	UnixRfid socket;
+	if (useSocket && !socket.listen(path)) {
+		perror("RFID_SOCKET");
+		return 1;
+	}
 
 	wiringPiSetup();
 
@@ -13,12 +19,6 @@ int main(void)
 
 	ResetDatiInput();
 
-	ret = pthread_create(&id, NULL, &GestTransponder, NULL);
-	if (ret != 0) {
-		LOG_E((char*)"Thread Transponder Not created!");
-	}
-
-	FlagNewTessera = false;
 	FlagNewWrite = false;
 	BufferWrite[0] = START_CAR;
 	BufferWrite[1] = '0';
@@ -29,19 +29,24 @@ int main(void)
 	BufferWrite[6] = '6';
 	BufferWrite[7] = STOP_CAR;
 
-	while (true)
-	{
-		if (FlagNewTessera == true)
-		{
-			char log_str[128];
-			strcpy(log_str, "Send:");
-			strcat(log_str, DataToSend);
-			LOG_I(log_str);
-			//http_get(API_URL, API_PORT, DataToSend);
-			http_post(API_URL, API_PORT, DataToSend);
-			FlagNewTessera = false;
+	pthread_t id;
+	if (pthread_create(&id, NULL, &GestTransponder, NULL) != 0) {
+		LOG_E((char*)"Thread Transponder Not created!");
+		return 1;
+	}
+
+	while (true) {
+		char tag[250];
+		const bool connected = !useSocket || socket.ready();
+		const bool hasTag = TakeTag(tag);
+		if (useSocket) {
+			if (connected && hasTag && !socket.sendTag(tag)) {
+				LOG_W((char*)"RFID socket: esito non ricevuto");
+			}
+		} else if (hasTag) {
+			http_post(API_URL, API_PORT, tag);
 		}
-		delay(500);					// ms
+		delay(useSocket ? 50 : 500);
 	}
 	return 0;
 }
