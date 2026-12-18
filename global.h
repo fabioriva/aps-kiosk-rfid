@@ -45,6 +45,7 @@ struct RfidTag {
     uint8_t uidSize;
 };
 void PublishTag();
+void PublishInitializationCandidate(const uint8_t* uid, uint8_t uidSize);
 bool TakeTag(RfidTag& tag);
 bool InitializeTag(const RfidTag& tag, const char* code);
 //------------------------------------------------------------------------------

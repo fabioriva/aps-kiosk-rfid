@@ -64,8 +64,12 @@ obbligatoria all’avvio del lettore. Il lettore invia una riga JSON con
 
 ## Inizializzazione tessere
 
-Su MFRC630 con `ONLY_UID=true`, il menu tecnico del kiosk può inizializzare
-una MIFARE Classic 1K/4K vergine o già scritta con le chiavi supportate.
+Su MFRC630 il menu tecnico del kiosk può inizializzare una MIFARE Classic
+1K/4K vergine o già scritta con le chiavi supportate. Per leggere il codice
+delle tessere formattate durante l’uso ordinario, usa `ONLY_UID=false` e
+`VERIFICA_CARD=true` in `def.h` e ricompila. I due flag possono restare così
+anche durante l’inizializzazione. Una tessera priva di codice valido viene
+segnalata al kiosk solo come candidata per l’inizializzazione.
 Il lettore verifica che l’UID sia ancora quello rilevato, aggiorna il blocco
 4 e lo rilegge. Il blocco delle chiavi e dei permessi resta intatto.
 Il formato del blocco è `0xC9` seguito da `FppnnnnE` in ASCII, con `pp` codice

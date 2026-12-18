@@ -6,6 +6,7 @@
 #endif
 #if(MFRC630 == true)
 #include "mfrc630.h"
+static Uid LastPolledUid{};
 #endif
 //--------------------------------------------------------------------------------------------------
 #define TEMPO_RESET_TRANSPONDER_MS  25000
@@ -63,9 +64,8 @@ byte IsTesseraPresente(void)
 #endif
 #if(MFRC630 == true)
 		// interrogo scheda ogni 250ms - circa 20ms
-		Uid uid;
 		TesseraPresente = false;
-		if (mfrc630_MF_ready(&uid))
+		if (mfrc630_MF_ready(&LastPolledUid))
 		{
 			TesseraPresente = true;
 		}
@@ -374,10 +374,17 @@ void* GestTransponder(void* args) {
 					BloccoDatiIn.Struttura.Uid[i] = 0x00;
 				for (i = 0; i < DIM_CODICE_TESSERA; i++)
 					BloccoDatiIn.Struttura.CodiceTessera[i] = 0x00;
+#if(MFRC630 == true)
+				if (OldTesseraPresente && LastPolledUid.size > 0 && LastPolledUid.size <= MAX_DIM_UID)
+				{
+					PublishInitializationCandidate(LastPolledUid.uidByte, LastPolledUid.size);
+					continue; // Attende che la tessera venga rimossa prima di ripubblicarla.
+				}
+#endif
 				OldTesseraPresente = false; // azzera old tessera in modo da ritentare lettura
 			}
 		}
-		if (TesseraOk == false)
+		if (TesseraOk == false && !OldTesseraPresente)
 		{
 			// ogni 25 secondi reset lettore transponder se tessera non presente
 			if (CheckTimeoutExpired(TimerResetTransponderMs) == 1)

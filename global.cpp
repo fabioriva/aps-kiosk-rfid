@@ -6,22 +6,41 @@ TBloccoDatiInput BloccoDatiIn;
 static std::mutex tagMutex;
 static RfidTag pendingTag;
 
-void PublishTag()
+static void PublishTag(const uint8_t* uidBytes, uint8_t uidSize, const uint8_t* dataBytes)
 {
-    const auto& card = BloccoDatiIn.Struttura;
+    if (uidSize == 0 || uidSize > MAX_DIM_UID) return;
+
     char uid[2 * MAX_DIM_UID + 1]{};
-    char data[2 * DIM_CODICE_TESSERA + 1]{};
-    for (size_t i = 0; i < card.DimUidTessera && i < MAX_DIM_UID; ++i) {
-        snprintf(uid + 2 * i, 3, "%02X", static_cast<unsigned>(card.Uid[i]));
+    for (size_t i = 0; i < uidSize; ++i) {
+        snprintf(uid + 2 * i, 3, "%02X", static_cast<unsigned>(uidBytes[i]));
     }
-    for (size_t i = 0; i < DIM_CODICE_TESSERA; ++i) {
-        snprintf(data + 2 * i, 3, "%02X", static_cast<unsigned>(card.CodiceTessera[i]));
+
+    RfidTag tag{};
+    tag.uidSize = uidSize;
+    memcpy(tag.uid, uidBytes, uidSize);
+    if (dataBytes) {
+        char data[2 * DIM_CODICE_TESSERA + 1]{};
+        for (size_t i = 0; i < DIM_CODICE_TESSERA; ++i) {
+            snprintf(data + 2 * i, 3, "%02X", static_cast<unsigned>(dataBytes[i]));
+        }
+        snprintf(tag.json, sizeof(tag.json), "{ \"uid\": \"%s\", \"data\": \"%s\" }", uid, data);
+    } else {
+        snprintf(tag.json, sizeof(tag.json), "{ \"candidateUid\": \"%s\" }", uid);
     }
 
     std::lock_guard<std::mutex> lock(tagMutex);
-    pendingTag.uidSize = card.DimUidTessera;
-    memcpy(pendingTag.uid, card.Uid, sizeof(pendingTag.uid));
-    snprintf(pendingTag.json, sizeof(pendingTag.json), "{ \"uid\": \"%s\", \"data\": \"%s\" }", uid, data);
+    pendingTag = tag;
+}
+
+void PublishTag()
+{
+    const auto& card = BloccoDatiIn.Struttura;
+    PublishTag(card.Uid, card.DimUidTessera, card.CodiceTessera);
+}
+
+void PublishInitializationCandidate(const uint8_t* uid, uint8_t uidSize)
+{
+    PublishTag(uid, uidSize, nullptr);
 }
 
 bool TakeTag(RfidTag& tag)
