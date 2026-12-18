@@ -3,10 +3,8 @@
 //--------------------------------------------------------------------------------------------------
 pthread_mutex_t mutex_transp = PTHREAD_MUTEX_INITIALIZER;
 TBloccoDatiInput BloccoDatiIn;
-bool FlagNewWrite;
-uint8_t BufferWrite[NUM_BYTE_TESSERA];
 static std::mutex tagMutex;
-static char pendingTag[250];
+static RfidTag pendingTag;
 
 void PublishTag()
 {
@@ -21,15 +19,17 @@ void PublishTag()
     }
 
     std::lock_guard<std::mutex> lock(tagMutex);
-    snprintf(pendingTag, sizeof(pendingTag), "{ \"uid\": \"%s\", \"data\": \"%s\" }", uid, data);
+    pendingTag.uidSize = card.DimUidTessera;
+    memcpy(pendingTag.uid, card.Uid, sizeof(pendingTag.uid));
+    snprintf(pendingTag.json, sizeof(pendingTag.json), "{ \"uid\": \"%s\", \"data\": \"%s\" }", uid, data);
 }
 
-bool TakeTag(char (&tag)[250])
+bool TakeTag(RfidTag& tag)
 {
     std::lock_guard<std::mutex> lock(tagMutex);
-    if (!pendingTag[0]) return false;
-    strcpy(tag, pendingTag);
-    pendingTag[0] = '\0';
+    if (!pendingTag.json[0]) return false;
+    tag = pendingTag;
+    pendingTag.json[0] = '\0';
     return true;
 }
 //--------------------------------------------------------------------------------------------------

@@ -88,9 +88,9 @@ bool UnixRfid::ready()
     return false;
 }
 
-bool UnixRfid::sendTag(const char* tag)
+bool UnixRfid::exchange(const char* message, std::string& response)
 {
-    const std::string line = std::string(tag) + '\n';
+    const std::string line = std::string(message) + '\n';
     for (size_t sent = 0; sent < line.size();) {
         const ssize_t count = send(client, line.data() + sent, line.size() - sent, MSG_NOSIGNAL);
         if (count < 0 && errno == EINTR) continue;
@@ -103,7 +103,7 @@ bool UnixRfid::sendTag(const char* tag)
 
     using Clock = std::chrono::steady_clock;
     const auto deadline = Clock::now() + std::chrono::seconds(2);
-    std::string response;
+    response.clear();
     while (response.size() < 1024) {
         const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - Clock::now());
         if (remaining.count() <= 0) break;

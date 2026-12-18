@@ -1,5 +1,6 @@
 //--------------------------------------------------------------------------------------------------
 #include "global.h"
+#include <initializer_list>
 #if(MFRC522 == true)
 #include "mfrc522.h"
 #endif
@@ -18,132 +19,6 @@ const byte KEY_B[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };	// key_b default
 //-------------------------------------------------------------------------------------------------
 #define BLOCK_DATI              4
 #define BLOCK_SEC_DATI          7
-//-------------------------------------------------------------------------------------------------
-typedef union
-{
-	struct
-	{
-		// invertite all'interno del bytre
-		byte C1_b2_negato : 1;	// 8
-		byte C1_b1_negato : 1;	// 7
-		byte C1_b0_negato : 1;	// 6
-		byte C1_b3_negato : 1;	// 5
-		byte C2_b0_negato : 1;	// 4
-		byte C2_b1_negato : 1;	// 3
-		byte C2_b2_negato : 1;	// 2
-		byte C2_b3_negato : 1;	// 1
-
-		byte C3_b0_negato : 1;	// 8
-		byte C3_b1_negato : 1;	// 7
-		byte C3_b2_negato : 1;	// 6
-		byte C3_b3_negato : 1;	// 5
-		byte C1_b0 : 1;		// 4
-		byte C1_b1 : 1;		// 3
-		byte C1_b2 : 1;		// 2
-		byte C1_b3 : 1;		// 1
-
-		byte C2_b0 : 1;		// 8
-		byte C2_b1 : 1;		// 7
-		byte C2_b2 : 1;		// 6
-		byte C2_b3 : 1;		// 5
-		byte C3_b0 : 1;		// 4
-		byte C3_b1 : 1;		// 3
-		byte C3_b2 : 1;		// 2
-		byte C3_b3 : 1;		// 1
-
-		byte ByteUser;
-	}Struttura;
-	byte Bytes[4];
-}TAccessBits;
-//-------------------------------------------------------------------------------------------------
-typedef struct
-{
-	unsigned int Accessbits_DataBlock0 : 3;
-	unsigned int Accessbits_DataBlock1 : 3;
-	unsigned int Accessbits_DataBlock2 : 3;
-	unsigned int Accessbits_SectorTrailer : 3;
-	unsigned int NotUsed : 4;
-	byte ByteUser;
-}TAccessBitsValue;
-//-------------------------------------------------------------------------------------------------
-/*static byte BitsToByte(byte C1, byte C2, byte C3)
-{
-	return (((C1 & 0x01) << 2) | ((C2 & 0x01) << 1) | ((C3 & 0x01)));
-}*/
-//-------------------------------------------------------------------------------------------------
-static void ByteToBits(byte Valore, byte* C1, byte* C2, byte* C3)
-{
-	if (Valore & 0x04)
-		*C1 = 1;
-	else	*C1 = 0;
-	if (Valore & 0x02)
-		*C2 = 1;
-	else	*C2 = 0;
-	if (Valore & 0x01)
-		*C3 = 1;
-	else	*C3 = 0;
-}
-//-------------------------------------------------------------------------------------------------
-/*static void ConvertAccessBitsToByte(TAccessBits AccessBits, TAccessBitsValue* AccessBitsValue)
-{
-	AccessBitsValue->Accessbits_DataBlock0 = BitsToByte(AccessBits.Struttura.C1_b0, AccessBits.Struttura.C2_b0, AccessBits.Struttura.C3_b0);
-	AccessBitsValue->Accessbits_DataBlock1 = BitsToByte(AccessBits.Struttura.C1_b1, AccessBits.Struttura.C2_b1, AccessBits.Struttura.C3_b1);
-	AccessBitsValue->Accessbits_DataBlock2 = BitsToByte(AccessBits.Struttura.C1_b2, AccessBits.Struttura.C2_b2, AccessBits.Struttura.C3_b2);
-	AccessBitsValue->Accessbits_SectorTrailer = BitsToByte(AccessBits.Struttura.C1_b3, AccessBits.Struttura.C2_b3, AccessBits.Struttura.C3_b3);
-	AccessBitsValue->ByteUser = AccessBits.Struttura.ByteUser;
-}*/
-//-------------------------------------------------------------------------------------------------
-static void ConvertByteToAccessBits(TAccessBitsValue AccessBitsValue, TAccessBits* AccessBits)
-{
-	bool C1, C2, C3;
-	ByteToBits(AccessBitsValue.Accessbits_DataBlock0, (byte*)&C1, (byte*)&C2, (byte*)&C3);
-	AccessBits->Struttura.C1_b0 = C1;
-	AccessBits->Struttura.C1_b0_negato = !C1;
-	AccessBits->Struttura.C2_b0 = C2;
-	AccessBits->Struttura.C2_b0_negato = !C2;
-	AccessBits->Struttura.C3_b0 = C3;
-	AccessBits->Struttura.C3_b0_negato = !C3;
-	ByteToBits(AccessBitsValue.Accessbits_DataBlock1, (byte*)&C1, (byte*)&C2, (byte*)&C3);
-	AccessBits->Struttura.C1_b1 = C1;
-	AccessBits->Struttura.C1_b1_negato = !C1;
-	AccessBits->Struttura.C2_b1 = C2;
-	AccessBits->Struttura.C2_b1_negato = !C2;
-	AccessBits->Struttura.C3_b1 = C3;
-	AccessBits->Struttura.C3_b1_negato = !C3;
-	ByteToBits(AccessBitsValue.Accessbits_DataBlock2, (byte*)&C1, (byte*)&C2, (byte*)&C3);
-	AccessBits->Struttura.C1_b2 = C1;
-	AccessBits->Struttura.C1_b2_negato = !C1;
-	AccessBits->Struttura.C2_b2 = C2;
-	AccessBits->Struttura.C2_b2_negato = !C2;
-	AccessBits->Struttura.C3_b2 = C3;
-	AccessBits->Struttura.C3_b2_negato = !C3;
-	ByteToBits(AccessBitsValue.Accessbits_SectorTrailer, (byte*)&C1, (byte*)&C2, (byte*)&C3);
-	AccessBits->Struttura.C1_b3 = C1;
-	AccessBits->Struttura.C1_b3_negato = !C1;
-	AccessBits->Struttura.C2_b3 = C2;
-	AccessBits->Struttura.C2_b3_negato = !C2;
-	AccessBits->Struttura.C3_b3 = C3;
-	AccessBits->Struttura.C3_b3_negato = !C3;
-	AccessBits->Struttura.ByteUser = AccessBitsValue.ByteUser;
-}
-//-------------------------------------------------------------------------------------------------
-#define	BLOCK_RAB_WAB_IAB_DAB		0	// READ Key A/B		WRITE Key A/B	Increment Key A/B 	Decrement Key A/B
-#define	BLOCK_RAB_W___I___D__		2	// READ Key A/B 	WRITE never		Increment Never 	Decrement Never
-#define	BLOCK_RAB_W_B_I___D__		4	// READ Key A/B		WRITE Key B		Increment Never 	Decrement Never
-#define	BLOCK_RAB_W_B_I_B_DAB		6	// READ Key A/B 	WRITE Key B		Increment Key B 	Decrement Key A/B
-#define	BLOCK_RAB_W___I___DAB		1	// READ Key A/B 	WRITE Never		Increment Never 	Decrement Key A/B
-#define	BLOCK_R_B_W_B_I___D__		3	// READ Key B 		WRITE Key B		Increment Never 	Decrement Never
-#define	BLOCK_R_B_W___I___D__		5	// READ Key B 		WRITE Never		Increment Never 	Decrement Never
-#define	BLOCK_R___W___I___D__		7	// READ Key Never 	WRITE Never		Increment Never 	Decrement Never
-//-------------------------------------------------------------------------------------------------
-#define ACCESS_BITS_000			0	// KEY A (Read Never, Write Key A)	Access bits (Read Key A, Write Never)	Key B (Read Key A, Write Key A)
-#define ACCESS_BITS_010			2	// KEY A (Read Never, Write Never)	Access bits (Read Key A, Write Never)	Key B (Read Key A, Write Never)
-#define ACCESS_BITS_100			4	// KEY A (Read Never, Write Key B)	Access bits (Read Key A/B, Write Never)	Key B (Read Never, Write Key B)
-#define ACCESS_BITS_110			6	// KEY A (Read Never, Write Never)	Access bits (Read Key A/B, Write Never)	Key B (Read Never, Write Never)
-#define ACCESS_BITS_001			1	// KEY A (Read Never, Write Key A)	Access bits (Read Key A, Write Key A)	Key B (Read Key A, Write Key A)
-#define ACCESS_BITS_011			3	// KEY A (Read Never, Write Key B)	Access bits (Read Key A/B, Write Key B)	Key B (Read Never, Write Key B)
-#define ACCESS_BITS_101			5	// KEY A (Read Never, Write Never)	Access bits (Read Key A/B, Write Key B)	Key B (Read Never, Write Never)
-#define ACCESS_BITS_111			7	// KEY A (Read Never, Write Never)	Access bits (Read Key A/B, Write Never)	Key B (Read Never, Write Never)
 //-------------------------------------------------------------------------------------------------
 static void CalcolaKeyA(MIFARE_Key* key)
 {
@@ -356,191 +231,51 @@ byte IsLeggiDatiTransponder(void)
 	return TesseraPresente;
 }
 //-------------------------------------------------------------------------------------------------
-bool IsWriteDatiTransponder(uint8_t BufferDati[])
+bool InitializeTag(const RfidTag& tag, const char* code)
 {
-	pthread_mutex_lock(&mutex_transp);
-	MIFARE_Key key;
-	TAccessBits AccessBits;
-	TAccessBitsValue AccessBitsValues;
-	byte i, blockaddr, BufferAreaDati[18];
-	byte OkAreaDati = false;
-#if(MFRC522 == true)
-	if (PICC_IsNewCardPresent() == true)
-	{
-		if (PICC_ReadCardSerial() == true)
-		{
-			CalcolaKeyA(&key);
-			// lettura area dati
-			if (PCD_Authenticate(PICC_CMD_MF_AUTH_KEY_A, BLOCK_SEC_DATI, &key, &(mfrc522.uid)) == STATUS_OK)
-			{
-				// scrive sector trailer
-				for (i = 0; i < 6; i++)
-					BufferAreaDati[i] = KEY_A[i];
-				AccessBitsValues.Accessbits_DataBlock0 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-				AccessBitsValues.Accessbits_DataBlock1 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-				AccessBitsValues.Accessbits_DataBlock2 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-				AccessBitsValues.Accessbits_SectorTrailer = ACCESS_BITS_011;             // KEY A (Read Never, Write Key B), Access bits (Read Key A/B, Write Key B), Key B (Read Never, Write Key B)
-				AccessBitsValues.ByteUser = 0x69;
-				ConvertByteToAccessBits(AccessBitsValues, &AccessBits);
-				BufferAreaDati[6] = AccessBits.Bytes[0];
-				BufferAreaDati[7] = AccessBits.Bytes[1];
-				BufferAreaDati[8] = AccessBits.Bytes[2];
-				BufferAreaDati[9] = AccessBits.Bytes[3];
-				for (i = 0; i < 6; i++)
-					BufferAreaDati[10 + i] = KEY_B[i];
-				// anche se non va a buon fine va avanti comunque
-				MIFARE_Write(BLOCK_SEC_DATI, BufferAreaDati, 16);
-
-				//size = sizeof(BufferAreaDati);
-				blockaddr = BLOCK_DATI;
-				BufferAreaDati[0] = CHECK_CAR;
-				for (i = 0; i < NUM_BYTE_TESSERA; i++)
-					BufferAreaDati[i + 1] = BufferDati[i];
-				if (MIFARE_Write(blockaddr, BufferAreaDati, 16) == STATUS_OK)
-				{
-					OkAreaDati = true;
-				}
-			}
-		}
-	}
-	PICC_ReadCardSerial();		// TRUCCO PER RESETTARE LETTURA NUOVA CARD
-	PICC_HaltA();			// Halt PICC
-	PCD_StopCrypto1();		// Stop encryption on PCD
-	if (OkAreaDati == false)
-	{
-		// se errore provo a scrivere con key b perchè alcune tessere sono inizializzate con la scrittura solo su key b
-		if (PICC_IsNewCardPresent() == true)
-		{
-			if (PICC_ReadCardSerial() == true)
-			{
-				CalcolaKeyB(&key);
-				// lettura area dati
-				if (PCD_Authenticate(PICC_CMD_MF_AUTH_KEY_B, BLOCK_SEC_DATI, &key, &(mfrc522.uid)) == STATUS_OK)
-				{
-					// scrive sector trailer
-					for (i = 0; i < 6; i++)
-						BufferAreaDati[i] = KEY_A[i];
-					AccessBitsValues.Accessbits_DataBlock0 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-					AccessBitsValues.Accessbits_DataBlock1 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-					AccessBitsValues.Accessbits_DataBlock2 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-					AccessBitsValues.Accessbits_SectorTrailer = ACCESS_BITS_011;             // KEY A (Read Never, Write Key B), Access bits (Read Key A/B, Write Key B), Key B (Read Never, Write Key B)
-					AccessBitsValues.ByteUser = 0x69;
-					ConvertByteToAccessBits(AccessBitsValues, &AccessBits);
-					BufferAreaDati[6] = AccessBits.Bytes[0];
-					BufferAreaDati[7] = AccessBits.Bytes[1];
-					BufferAreaDati[8] = AccessBits.Bytes[2];
-					BufferAreaDati[9] = AccessBits.Bytes[3];
-					for (i = 0; i < 6; i++)
-						BufferAreaDati[10 + i] = KEY_B[i];
-					// anche se non va a buon fine va avanti comunque
-					MIFARE_Write(BLOCK_SEC_DATI, BufferAreaDati, 16);
-
-					// scrive area dati
-					//size = sizeof(BufferAreaDati);
-					blockaddr = BLOCK_DATI;
-					BufferAreaDati[0] = CHECK_CAR;
-					for (i = 0; i < NUM_BYTE_TESSERA; i++)
-						BufferAreaDati[i + 1] = BufferDati[i];
-					if (MIFARE_Write(blockaddr, BufferAreaDati, 16) == STATUS_OK)
-					{
-						OkAreaDati = true;
-					}
-				}
-			}
-		}
-		PICC_ReadCardSerial();		// TRUCCO PER RESETTARE LETTURA NUOVA CARD
-		PICC_HaltA();			// Halt PICC
-		PCD_StopCrypto1();		// Stop encryption on PCD
-	}
-#endif
 #if(MFRC630 == true)
-	Uid uid;
-	if (mfrc630_MF_ready(&uid))
-	{
-		CalcolaKeyA(&key);
-		// lettura area dati
-		mfrc630_cmd_load_key(key.keyByte);  // load into the key buffer
-		if (mfrc630_MF_auth(uid.uidByte, MFRC630_MF_AUTH_KEY_A, BLOCK_SEC_DATI))
-		{
-			// scrive sector trailer
-			for (i = 0; i < 6; i++)
-				BufferAreaDati[i] = KEY_A[i];
-			AccessBitsValues.Accessbits_DataBlock0 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-			AccessBitsValues.Accessbits_DataBlock1 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-			AccessBitsValues.Accessbits_DataBlock2 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-			AccessBitsValues.Accessbits_SectorTrailer = ACCESS_BITS_011;             // KEY A (Read Never, Write Key B), Access bits (Read Key A/B, Write Key B), Key B (Read Never, Write Key B)
-			AccessBitsValues.ByteUser = 0x69;
-			ConvertByteToAccessBits(AccessBitsValues, &AccessBits);
-			BufferAreaDati[6] = AccessBits.Bytes[0];
-			BufferAreaDati[7] = AccessBits.Bytes[1];
-			BufferAreaDati[8] = AccessBits.Bytes[2];
-			BufferAreaDati[9] = AccessBits.Bytes[3];
-			for (i = 0; i < 6; i++)
-				BufferAreaDati[10 + i] = KEY_B[i];
-			// anche se non va a buon fine va avanti comunque                                        
-			mfrc630_MF_write_block(BLOCK_SEC_DATI, BufferAreaDati);
+    pthread_mutex_lock(&mutex_transp);
+    bool written = false;
+    for (const auto auth : {MFRC630_MF_AUTH_KEY_A, MFRC630_MF_AUTH_KEY_B}) {
+        Uid target{};
+        if (!mfrc630_iso14443a_WUPA_REQA(MFRC630_ISO14443_CMD_WUPA)) break;
+        target.size = mfrc630_iso14443a_select(target.uidByte, &target.sak);
+        if (target.size != tag.uidSize || memcmp(target.uidByte, tag.uid, tag.uidSize) != 0
+            || (target.sak != 0x08 && target.sak != 0x18)) {
+            mfrc630_MF_deauth();
+            break;
+        }
 
-			blockaddr = BLOCK_DATI;
-			BufferAreaDati[0] = CHECK_CAR;
-			for (i = 0; i < NUM_BYTE_TESSERA; i++)
-				BufferAreaDati[i + 1] = BufferDati[i];
-			if (mfrc630_MF_write_block(blockaddr, BufferAreaDati) == 16)
-			{
-				OkAreaDati = true;
-			}
-		}
-		mfrc630_MF_deauth();  // be sure to call this after an authentication!                   		
-	}
-	if (OkAreaDati == false)
-	{
-		// se errore provo a scrivere con key b perchè alcune tessere sono inizializzate con la scrittura solo su key b
-		if (mfrc630_MF_ready(&uid))
-		{
-			CalcolaKeyB(&key);
-			// lettura area dati
-			mfrc630_cmd_load_key(key.keyByte);  // load into the key buffer
-			if (mfrc630_MF_auth(uid.uidByte, MFRC630_MF_AUTH_KEY_B, BLOCK_SEC_DATI))
-			{
-				// scrive sector trailer
-				for (i = 0; i < 6; i++)
-					BufferAreaDati[i] = KEY_A[i];
-				AccessBitsValues.Accessbits_DataBlock0 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-				AccessBitsValues.Accessbits_DataBlock1 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-				AccessBitsValues.Accessbits_DataBlock2 = BLOCK_RAB_W_B_I_B_DAB;        // READ Key A/B, WRITE Key B, Increment Key B, Decrement Key A/B
-				AccessBitsValues.Accessbits_SectorTrailer = ACCESS_BITS_011;             // KEY A (Read Never, Write Key B), Access bits (Read Key A/B, Write Key B), Key B (Read Never, Write Key B)
-				AccessBitsValues.ByteUser = 0x69;
-				ConvertByteToAccessBits(AccessBitsValues, &AccessBits);
-				BufferAreaDati[6] = AccessBits.Bytes[0];
-				BufferAreaDati[7] = AccessBits.Bytes[1];
-				BufferAreaDati[8] = AccessBits.Bytes[2];
-				BufferAreaDati[9] = AccessBits.Bytes[3];
-				for (i = 0; i < 6; i++)
-					BufferAreaDati[10 + i] = KEY_B[i];
-				// anche se non va a buon fine va avanti comunque       
-				mfrc630_MF_write_block(BLOCK_SEC_DATI, BufferAreaDati);
+        MIFARE_Key key;
+        if (auth == MFRC630_MF_AUTH_KEY_A) CalcolaKeyA(&key);
+        else CalcolaKeyB(&key);
+        mfrc630_cmd_load_key(key.keyByte);
 
-				// scrive area dati
-				blockaddr = BLOCK_DATI;
-				BufferAreaDati[0] = CHECK_CAR;
-				for (i = 0; i < NUM_BYTE_TESSERA; i++)
-					BufferAreaDati[i + 1] = BufferDati[i];
-				if (mfrc630_MF_write_block(blockaddr, BufferAreaDati) == 16)
-				{
-					OkAreaDati = true;
-				}
-			}
-			mfrc630_MF_deauth();  // be sure to call this after an authentication!                   		
-		}
-	}
+        uint8_t block[16];
+        if (mfrc630_MF_auth(target.uidByte, auth, BLOCK_SEC_DATI)
+            && mfrc630_MF_read_block(BLOCK_DATI, block) == sizeof(block)) {
+            block[0] = CHECK_CAR;
+            memcpy(block + 1, code, NUM_BYTE_TESSERA);
+            if (mfrc630_MF_write_block(BLOCK_DATI, block) == sizeof(block)) {
+                uint8_t verified[16];
+                written = mfrc630_MF_read_block(BLOCK_DATI, verified) == sizeof(verified)
+                    && memcmp(block, verified, sizeof(block)) == 0;
+                mfrc630_MF_deauth();
+                break;
+            }
+        }
+        mfrc630_MF_deauth();
+    }
+    pthread_mutex_unlock(&mutex_transp);
+    return written;
+#else
+    return false;
 #endif
-	pthread_mutex_unlock(&mutex_transp);
-	return OkAreaDati;
 }
 //-------------------------------------------------------------------------------------------------
 void* GestTransponder(void* args) {
 	struct timespec TimerResetTransponderMs;
 	uint8_t i = 0, OldTesseraPresente = false;
-	char log_str[256];
 	static uint8_t TesseraOk = 0;
 
 	delay(1);
@@ -651,30 +386,6 @@ void* GestTransponder(void* args) {
 				pthread_mutex_lock(&mutex_transp);
 				PCD_ReInit();           // 160 ms
 				pthread_mutex_unlock(&mutex_transp);
-			}
-		}
-		else
-		{
-			if (FlagNewWrite == true)
-			{
-				FlagNewWrite = false;
-				strcpy(log_str, "Write: ");
-				for (i = 0; i < NUM_BYTE_TESSERA; i++)
-				{
-					char tempstr[10];
-					sprintf(tempstr, "%02x", BufferWrite[i]);
-					strcpy(log_str, tempstr);
-				}
-				LOG_I(log_str);
-				if (IsWriteDatiTransponder(BufferWrite) == true)
-				{
-					LOG_I((char*)"Write Ok!");
-				}
-				else
-				{
-					LOG_W((char*)"Write NON OK!!!");
-				}
-				OldTesseraPresente = FALSE;     // dopo scrittura ritenta lettura
 			}
 		}
 	}

@@ -39,9 +39,13 @@ typedef union
 //------------------------------------------------------------------------------
 extern pthread_mutex_t mutex_transp;
 extern TBloccoDatiInput BloccoDatiIn;
-extern bool FlagNewWrite;
-extern uint8_t BufferWrite[NUM_BYTE_TESSERA];
+struct RfidTag {
+    char json[250];
+    uint8_t uid[MAX_DIM_UID];
+    uint8_t uidSize;
+};
 void PublishTag();
-bool TakeTag(char (&tag)[250]);
+bool TakeTag(RfidTag& tag);
+bool InitializeTag(const RfidTag& tag, const char* code);
 //------------------------------------------------------------------------------
 //#endif /* GLOBAL_H */

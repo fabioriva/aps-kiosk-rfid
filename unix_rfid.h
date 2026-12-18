@@ -1,11 +1,13 @@
 #pragma once
 
+#include <string>
+
 class UnixRfid {
 public:
     ~UnixRfid();
     bool listen(const char* path);
     bool ready();
-    bool sendTag(const char* tag);
+    bool exchange(const char* message, std::string& response);
 
 private:
     void disconnect();

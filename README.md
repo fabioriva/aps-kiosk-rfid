@@ -61,3 +61,12 @@ in una directory privata dell’utente che esegue il lettore.
 Configura lo stesso percorso in `aps-kiosk/.env`. La variabile è
 obbligatoria all’avvio del lettore. Il lettore invia una riga JSON con
 `uid` e `data` e attende l’esito della gestione nel PLC.
+
+## Inizializzazione tessere
+
+Su MFRC630 con `ONLY_UID=true`, il menu tecnico del kiosk può inizializzare
+una MIFARE Classic 1K/4K vergine o già scritta con le chiavi supportate.
+Il lettore verifica che l’UID sia ancora quello rilevato, aggiorna il blocco
+4 e lo rilegge. Il blocco delle chiavi e dei permessi resta intatto.
+Il formato del blocco è `0xC9` seguito da `FppnnnnE` in ASCII, con `pp` codice
+parcheggio e `nnnn` numero tessera. Gli altri byte del blocco sono conservati.
