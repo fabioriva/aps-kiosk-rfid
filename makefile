@@ -1,5 +1,5 @@
 nome_eseguibile = rfid
-oggetti = gesttransponder.o global.o main.o mfrc522.o mfrc630.o post_http.o unix_rfid.o
+oggetti = gesttransponder.o global.o main.o mfrc522.o mfrc630.o unix_rfid.o
 
 # Flag di compilazione: -g aggiunge i simboli di debug, -O0 disabilita le ottimizzazioni che potrebbero confondere GDB durante il tracciamento delle righe di codice
 CXXFLAGS = -g -O0
@@ -21,9 +21,6 @@ mfrc522.o: mfrc522.cpp
 
 mfrc630.o: mfrc630.cpp
 	g++ $(CXXFLAGS) -c mfrc630.cpp
-
-post_http.o: post_http.cpp
-	g++ $(CXXFLAGS) -c post_http.cpp
 
 unix_rfid.o: unix_rfid.cpp unix_rfid.h
 	g++ $(CXXFLAGS) -c unix_rfid.cpp

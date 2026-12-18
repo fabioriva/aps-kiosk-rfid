@@ -39,6 +39,3 @@
 #define CHIP_POWERDOWN		6       // GPIO25=6      pin 22
 #define BUZZER				8       // GPIO02=8      pin 3
 //------------------------------------------------------------------------------
-#define API_URL "http://localhost/api/kiosk/tag"
-#define API_PORT 9999
-//------------------------------------------------------------------------------

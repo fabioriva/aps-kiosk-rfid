@@ -10,8 +10,18 @@ static char pendingTag[250];
 
 void PublishTag()
 {
+    const auto& card = BloccoDatiIn.Struttura;
+    char uid[2 * MAX_DIM_UID + 1]{};
+    char data[2 * DIM_CODICE_TESSERA + 1]{};
+    for (size_t i = 0; i < card.DimUidTessera && i < MAX_DIM_UID; ++i) {
+        snprintf(uid + 2 * i, 3, "%02X", static_cast<unsigned>(card.Uid[i]));
+    }
+    for (size_t i = 0; i < DIM_CODICE_TESSERA; ++i) {
+        snprintf(data + 2 * i, 3, "%02X", static_cast<unsigned>(card.CodiceTessera[i]));
+    }
+
     std::lock_guard<std::mutex> lock(tagMutex);
-    ComponiPost(pendingTag, sizeof(pendingTag));
+    snprintf(pendingTag, sizeof(pendingTag), "{ \"uid\": \"%s\", \"data\": \"%s\" }", uid, data);
 }
 
 bool TakeTag(char (&tag)[250])

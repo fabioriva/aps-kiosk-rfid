@@ -58,6 +58,6 @@ the device permissions again after reboot.
 
 Imposta la variabile d’ambiente `RFID_SOCKET` con un percorso assoluto
 in una directory privata dell’utente che esegue il lettore.
-Configura lo stesso percorso in `aps-kiosk/.env`. Con la variabile vuota
-resta attivo l’invio HTTP. Col socket, il lettore invia una riga JSON
-con `uid` e `data` e attende l’esito della gestione nel PLC.
+Configura lo stesso percorso in `aps-kiosk/.env`. La variabile è
+obbligatoria all’avvio del lettore. Il lettore invia una riga JSON con
+`uid` e `data` e attende l’esito della gestione nel PLC.

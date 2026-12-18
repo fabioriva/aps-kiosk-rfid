@@ -5,9 +5,13 @@
 int main(void)
 {
 	const char* path = getenv("RFID_SOCKET");
-	const bool useSocket = path && *path;
+	if (!path || !*path) {
+		fputs("Imposta RFID_SOCKET con il percorso assoluto del socket Unix.\n", stderr);
+		return 1;
+	}
+
 	UnixRfid socket;
-	if (useSocket && !socket.listen(path)) {
+	if (!socket.listen(path)) {
 		perror("RFID_SOCKET");
 		return 1;
 	}
@@ -37,16 +41,11 @@ int main(void)
 
 	while (true) {
 		char tag[250];
-		const bool connected = !useSocket || socket.ready();
-		const bool hasTag = TakeTag(tag);
-		if (useSocket) {
-			if (connected && hasTag && !socket.sendTag(tag)) {
-				LOG_W((char*)"RFID socket: esito non ricevuto");
-			}
-		} else if (hasTag) {
-			http_post(API_URL, API_PORT, tag);
+		const bool connected = socket.ready();
+		if (TakeTag(tag) && connected && !socket.sendTag(tag)) {
+			LOG_W((char*)"RFID socket: esito non ricevuto");
 		}
-		delay(useSocket ? 50 : 500);
+		delay(50);
 	}
 	return 0;
 }

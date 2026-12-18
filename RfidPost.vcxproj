@@ -74,7 +74,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="mfrc522.cpp" />
     <ClCompile Include="mfrc630.cpp" />
-    <ClCompile Include="post_http.cpp" />
+    <ClCompile Include="unix_rfid.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="gesttransponder.h" />
@@ -83,6 +83,7 @@
     <ClInclude Include="mfrc630.h" />
     <ClInclude Include="mfrc630_def.h" />
     <ClInclude Include="def.h" />
+    <ClInclude Include="unix_rfid.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="makefile" />
