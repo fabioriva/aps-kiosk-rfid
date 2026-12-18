@@ -140,6 +140,8 @@ uint8_t NibbleToInt(uint8_t nh, uint8_t nl)
 //-------------------------------------------------------------------------------------------------
 void BeepTessera(void)
 {
+	static std::mutex buzzerMutex;
+	std::lock_guard<std::mutex> lock(buzzerMutex);
 	// buzzer attivo basso
 	digitalWrite(BUZZER, LOW);
 	delay(250);

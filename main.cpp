@@ -51,6 +51,7 @@ int main(void)
 			} else if (const char* code = InitializationCode(response)) {
 				const bool written = InitializeTag(tag, code);
 				socket.exchange(written ? "{\"initialized\":true}" : "{\"initialized\":false}", response);
+				if (written) BeepTessera();
 			}
 		}
 		delay(50);
